@@ -22,13 +22,6 @@ No accounts, installers, or registration walls:
 * **Delta Listen (`DELTA LISTEN`):** Solo the exact spectral difference being removed from the signal in real time.
 * **6 Built-In Studio Presets:** *Vocal Pocket*, *Kick vs Bass*, *Lead Space (M/S)*, *Snare Punch*, *Guitar Unmask*, and *Full Spectrum Carve*.
 
-## BorealSound Freeware Lineup
-
-* **[Clyft](../Clyft/)** — Zero-Latency 32-Band Spectral Unmasker (`VST3 / AU`)
-* **[Larfert](../Larfert/)** — 24-Voice Granular Reverb & Ambient Buffer Freeze (`VST3 / AU`)
-* **[Velvet](../Velvet/)** — Stereo Tape Degradation & Stochastic Dropouts (`VST3 / AU`)
-* **[SLOAM](../SLOAM/)** — Real-Time Tape Inertia & Variable Speed (`VST3`)
-
 ---
 
 Engineered by **Yan Siniauski** (https://theyatree.github.io/) · **BorealSound** (https://borealsound.github.io/)
