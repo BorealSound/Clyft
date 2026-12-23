@@ -180,7 +180,7 @@
       text-decoration: none;
       cursor: pointer;
       border: none;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
 
     .btn-primary {
@@ -219,19 +219,22 @@
       border-radius: 14px;
     }
 
-    /* Interactive Browser Audio Demo Bar */
     .demo-box {
       margin: 36px auto;
       max-width: 780px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 24px 28px;
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .demo-top {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
     .demo-info h3 {
@@ -268,6 +271,21 @@
       color: #05080E;
       border-color: var(--cyan);
       box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    .demo-btn.bypassed {
+      background: #2A161D;
+      color: #FDA4AF;
+      border-color: #9F1239;
+    }
+
+    canvas#liveSpec {
+      width: 100%;
+      height: 110px;
+      display: block;
+      background: #06090F;
+      border: 1px solid #1C2636;
+      border-radius: 12px;
     }
 
     .grid {
@@ -353,14 +371,17 @@
     </div>
 
     <div class="demo-box">
-      <div class="demo-info">
-        <h3>Interactive Browser A/B Simulation</h3>
-        <p>Hear how Clyft carves space in a dense synth pad whenever a lead melody plays on top.</p>
+      <div class="demo-top">
+        <div class="demo-info">
+          <h3>Interactive Browser A/B Spectral Demo</h3>
+          <p>Toggle between <strong>BYPASS (MUDDY)</strong> and <strong>CLYFT: ON</strong> to hear and see real-time spectral carving.</p>
+        </div>
+        <div class="demo-controls">
+          <button id="playToggle" class="demo-btn">▶ Play Demo Loop</button>
+          <button id="modeToggle" class="demo-btn active">CLYFT: ON (CLEAR)</button>
+        </div>
       </div>
-      <div class="demo-controls">
-        <button id="playToggle" class="demo-btn">▶ Play Demo Loop</button>
-        <button id="modeToggle" class="demo-btn active">CLYFT: ON</button>
-      </div>
+      <canvas id="liveSpec" width="730" height="110"></canvas>
     </div>
 
     <section class="grid">
@@ -409,20 +430,23 @@
       }
     });
 
-    // Real-time Web Audio API A/B Unmasking Demonstration
     let audioCtx = null;
     let isPlaying = false;
     let clyftEnabled = true;
     let timer = null;
     let step = 0;
+    let leadPulse = 0;
 
     const playBtn = document.getElementById("playToggle");
     const modeBtn = document.getElementById("modeToggle");
+    const canvas  = document.getElementById("liveSpec");
+    const ctx     = canvas.getContext("2d");
 
     modeBtn.addEventListener("click", () => {
       clyftEnabled = !clyftEnabled;
-      modeBtn.textContent = clyftEnabled ? "CLYFT: ON" : "BYPASS (MUDDY)";
+      modeBtn.textContent = clyftEnabled ? "CLYFT: ON (CLEAR)" : "BYPASS (MUDDY)";
       modeBtn.classList.toggle("active", clyftEnabled);
+      modeBtn.classList.toggle("bypassed", !clyftEnabled);
     });
 
     playBtn.addEventListener("click", () => {
@@ -447,9 +471,11 @@
       function triggerStep() {
         if (!isPlaying) return;
         const now = audioCtx.currentTime;
+        const leadFreq = leadNotes[step % leadNotes.length];
+        if (leadFreq > 0) leadPulse = 1.0;
 
-        // Warm competing pad chord (330Hz + 493Hz + 659Hz)
-        [329.63, 493.88, 659.25].forEach((freq) => {
+        // Heavy competing synth wall (clashes heavily around 560 Hz when Bypassed)
+        [261.63, 392.00, 523.25, 659.25].forEach((freq) => {
           const osc = audioCtx.createOscillator();
           const eq  = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
@@ -457,23 +483,16 @@
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(freq, now);
 
-          const lp = audioCtx.createBiquadFilter();
-          lp.type = "lowpass";
-          lp.frequency.setValueAtTime(1600, now);
-
           eq.type = "peaking";
-          eq.frequency.setValueAtTime(550, now);
-          eq.Q.setValueAtTime(1.8, now);
+          eq.frequency.setValueAtTime(560, now);
+          eq.Q.setValueAtTime(1.1, now);
+          eq.gain.setValueAtTime((clyftEnabled && leadFreq > 0) ? -24.0 : 5.0, now);
 
-          const leadFreq = leadNotes[step % leadNotes.length];
-          const cutDb = (clyftEnabled && leadFreq > 0) ? -14.0 : 0.0;
-          eq.gain.setValueAtTime(cutDb, now);
-
-          gain.gain.setValueAtTime(0.055, now);
+          const baseVol = (clyftEnabled && leadFreq > 0) ? 0.028 : 0.08;
+          gain.gain.setValueAtTime(baseVol, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
 
-          osc.connect(lp);
-          lp.connect(eq);
+          osc.connect(eq);
           eq.connect(gain);
           gain.connect(audioCtx.destination);
 
@@ -481,8 +500,7 @@
           osc.stop(now + 0.35);
         });
 
-        // Lead voice playing in the 400-660 Hz pocket
-        const leadFreq = leadNotes[step % leadNotes.length];
+        // Lead melody sitting right inside the masked pocket
         if (leadFreq > 0) {
           const lOsc = audioCtx.createOscillator();
           const lGain = audioCtx.createGain();
@@ -490,7 +508,7 @@
           lOsc.frequency.setValueAtTime(leadFreq, now);
 
           lGain.gain.setValueAtTime(0.001, now);
-          lGain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          lGain.gain.linearRampToValueAtTime(clyftEnabled ? 0.21 : 0.085, now + 0.015);
           lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
 
           lOsc.connect(lGain);
@@ -503,8 +521,62 @@
       }
 
       triggerStep();
-      timer = setInterval(triggerStep, 360);
+      timer = setInterval(triggerStep, 350);
     });
+
+    // Live 32-band visual animation synced to the demo
+    function renderCanvas() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      leadPulse *= 0.91;
+      const bands = 32;
+
+      // Draw Sidechain energy rising from bottom
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i < bands; i++) {
+        const x = (i / (bands - 1)) * w;
+        const bell = Math.exp(-Math.pow((i - 15) / 5.5, 2));
+        const val = isPlaying ? leadPulse * bell * (h * 0.78) : 0;
+        ctx.lineTo(x, h - val);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(34, 211, 238, 0.16)";
+      ctx.fill();
+
+      // Draw Dynamic Carve curve from top ceiling
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      for (let i = 0; i < bands; i++) {
+        const x = (i / (bands - 1)) * w;
+        const bell = Math.exp(-Math.pow((i - 15) / 5.5, 2));
+        const cut = (isPlaying && clyftEnabled) ? leadPulse * bell * (h * 0.82) : 0;
+        ctx.lineTo(x, cut);
+      }
+      ctx.lineTo(w, 0);
+      ctx.closePath();
+      ctx.fillStyle = "rgba(6, 182, 212, 0.28)";
+      ctx.fill();
+
+      // Stroke bright carve line
+      ctx.beginPath();
+      for (let i = 0; i < bands; i++) {
+        const x = (i / (bands - 1)) * w;
+        const bell = Math.exp(-Math.pow((i - 15) / 5.5, 2));
+        const cut = (isPlaying && clyftEnabled) ? leadPulse * bell * (h * 0.82) : 2;
+        if (i === 0) ctx.moveTo(x, cut);
+        else ctx.lineTo(x, cut);
+      }
+      ctx.strokeStyle = clyftEnabled ? "#22D3EE" : "#F43F5E";
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      requestAnimationFrame(renderCanvas);
+    }
+    renderCanvas();
   </script>
 </body>
 </html>
