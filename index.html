@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clyft — Zero-Latency 32-Band Spectral Unmasker (VST3 / AU) | BorealSound</title>
+  <meta name="description" content="Clyft by BorealSound is a freeware zero-latency 32-band psychoacoustic spectral unmasker and dynamic frequency carver VST3/AU plugin for Windows and macOS, engineered by Yan Siniauski." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B0F17'/%3E%3Cpath d='M6 16 Q16 6 26 16 Q16 26 6 16 Z' fill='none' stroke='%2322D3EE' stroke-width='2.5'/%3E%3C/svg%3E" />
+
+  <script>
+    (function () {
+      const STUDIO_URL = "https://" + "borealsound.github.io/";
+      const PLUGIN_URL = STUDIO_URL + "Clyft/";
+      const DEV_URL    = "https://" + "theyatree.github.io/";
+      const REPO_URL   = "https://" + "github.com" + "/BorealSound/Clyft";
+      const REL_BASE   = REPO_URL + "/releases/download/v1.0.0/";
+
+      const WIN_ZIP    = REL_BASE + "Clyft_Windows_VST3.zip";
+      const MAC_ZIP    = REL_BASE + "Clyft_macOS_VST3_AU.zip";
+      const ALL_REL    = REPO_URL + "/releases";
+
+      const schema = {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Clyft",
+        "operatingSystem": "Windows, macOS",
+        "applicationCategory": "MultimediaApplication",
+        "softwareVersion": "1.0.0",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Organization",
+          "name": "BorealSound",
+          "url": STUDIO_URL,
+          "founder": {
+            "@type": "Person",
+            "name": "Yan Siniauski",
+            "url": DEV_URL
+          }
+        },
+        "description": "Freeware zero-latency 32-band psychoacoustic spectral unmasker and dynamic frequency carver VST3/AU plugin with interactive spectral display, Auto Makeup, Mid/Side carving, and Delta Listen.",
+        "url": PLUGIN_URL,
+        "downloadUrl": ALL_REL,
+        "screenshot": PLUGIN_URL + "preview.png"
+      };
+
+      const canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      canonical.href = PLUGIN_URL;
+      document.head.appendChild(canonical);
+
+      const ld = document.createElement("script");
+      ld.type = "application/ld+json";
+      ld.textContent = JSON.stringify(schema);
+      document.head.appendChild(ld);
+
+      window.CLYFT_LINKS = {
+        STUDIO_URL,
+        DEV_URL,
+        WIN_ZIP,
+        MAC_ZIP,
+        ALL_REL,
+        LARFERT_URL: STUDIO_URL + "Larfert/",
+        VELVET_URL: STUDIO_URL + "Velvet/",
+        SLOAM_URL: STUDIO_URL + "SLOAM/"
+      };
+    })();
+  </script>
+
+  <style>
+    :root {
+      --bg: #070A10;
+      --surface: #0D131F;
+      --surface-2: #121A2A;
+      --border: #1E293B;
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --cyan: #22D3EE;
+      --cyan-dim: rgba(34, 211, 238, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0F1A2B 0%, var(--bg) 60%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 52px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .brand span { color: var(--ink); }
+
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cyan);
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 44px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 64px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .downloads {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #05080E;
+      box-shadow: 0 10px 28px rgba(34, 211, 238, 0.26);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .meta-note {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .preview-card {
+      margin: 44px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+      max-width: 780px;
+    }
+
+    .preview-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+    }
+
+    /* Interactive Browser Audio Demo Bar */
+    .demo-box {
+      margin: 36px auto;
+      max-width: 780px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .demo-info h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .demo-info p {
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .demo-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .demo-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .demo-btn.active {
+      background: var(--cyan);
+      color: #05080E;
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card h3 span {
+      color: var(--cyan);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-left: 6px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a data-link="STUDIO_URL" href="../" class="brand">← <span>BorealSound</span> Studio</a>
+      <div class="badge">v1.0.0 · Zero-Latency VST3 / AU</div>
+    </header>
+
+    <section class="hero">
+      <div class="tag">32-Band Spectral Unmasker</div>
+      <h1>Clyft</h1>
+      <p class="subtitle">
+        Carve surgical frequency pockets in real time with zero latency. Clyft analyzes your sidechain signal across 32 psychoacoustic bands and dynamically clears space for vocals, kicks, and leads without pumping the mix.
+      </p>
+
+      <div class="downloads">
+        <a data-link="WIN_ZIP" class="btn btn-primary" href="#">
+          Download for Windows (VST3)
+        </a>
+        <a data-link="MAC_ZIP" class="btn btn-secondary" href="#">
+          Download for macOS (VST3 / AU)
+        </a>
+      </div>
+      <div class="meta-note">100% Freeware · Zero Latency · No Registration Required</div>
+    </section>
+
+    <div class="preview-card">
+      <img src="preview.png" alt="Clyft 32-Band Spectral Unmasker Interface by BorealSound" />
+    </div>
+
+    <div class="demo-box">
+      <div class="demo-info">
+        <h3>Interactive Browser A/B Simulation</h3>
+        <p>Hear how Clyft carves space in a dense synth pad whenever a lead melody plays on top.</p>
+      </div>
+      <div class="demo-controls">
+        <button id="playToggle" class="demo-btn">▶ Play Demo Loop</button>
+        <button id="modeToggle" class="demo-btn active">CLYFT: ON</button>
+      </div>
+    </div>
+
+    <section class="grid">
+      <div class="card">
+        <h3>32-Band IIR Engine <span>Zero Latency</span></h3>
+        <p>Logarithmically spaced Bark-scale detectors and dynamic peaking filters (32 Hz – 17.5 kHz) deliver instant transient clarity with zero FFT window delay or phase pre-ringing.</p>
+      </div>
+      <div class="card">
+        <h3>Interactive Display <span>Drag &amp; Carve</span></h3>
+        <p>Drag Low Bound and High Bound handles—or slide the entire active frequency window—directly on the 60 FPS dual-layer spectral monitor.</p>
+      </div>
+      <div class="card">
+        <h3>Auto Makeup <span>Loudness Match</span></h3>
+        <p>Continuously tracks carved spectral energy and smoothly compensates remaining clean frequencies so tracks step aside without losing perceived volume.</p>
+      </div>
+      <div class="card">
+        <h3>Mid/Side &amp; Delta <span>Precision</span></h3>
+        <p>Carve space strictly in the stereo center (Mid) while keeping wide edges intact, and solo the exact removed conflict frequencies with Delta Listen.</p>
+      </div>
+      <div class="card">
+        <h3>Attack &amp; Release <span>0.5ms – 500ms</span></h3>
+        <p>Dial in ultra-fast 1 ms transient ducking for kick-vs-bass clarity or smooth, musical envelopes for vocals and lush pads.</p>
+      </div>
+      <div class="card">
+        <h3>6 Studio Presets <span>Instant Setup</span></h3>
+        <p>Includes Vocal Pocket, Kick vs Bass, Lead Space (M/S), Snare Punch, Guitar Unmask, and Full Spectrum Carve right in the top bar.</p>
+      </div>
+    </section>
+
+    <footer>
+      <div>Engineered by <a data-link="DEV_URL" href="#">Yan Siniauski</a> · <a data-link="STUDIO_URL" href="../">BorealSound</a></div>
+      <div>
+        <a data-link="LARFERT_URL" href="../Larfert/">Larfert</a> &nbsp;·&nbsp;
+        <a data-link="VELVET_URL" href="../Velvet/">Velvet</a> &nbsp;·&nbsp;
+        <a data-link="SLOAM_URL" href="../SLOAM/">SLOAM</a> &nbsp;·&nbsp;
+        <a data-link="ALL_REL" href="#">Releases</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll("[data-link]").forEach(function (el) {
+      const key = el.getAttribute("data-link");
+      if (window.CLYFT_LINKS && window.CLYFT_LINKS[key]) {
+        el.href = window.CLYFT_LINKS[key];
+      }
+    });
+
+    // Real-time Web Audio API A/B Unmasking Demonstration
+    let audioCtx = null;
+    let isPlaying = false;
+    let clyftEnabled = true;
+    let timer = null;
+    let step = 0;
+
+    const playBtn = document.getElementById("playToggle");
+    const modeBtn = document.getElementById("modeToggle");
+
+    modeBtn.addEventListener("click", () => {
+      clyftEnabled = !clyftEnabled;
+      modeBtn.textContent = clyftEnabled ? "CLYFT: ON" : "BYPASS (MUDDY)";
+      modeBtn.classList.toggle("active", clyftEnabled);
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) {
+        isPlaying = false;
+        clearInterval(timer);
+        playBtn.textContent = "▶ Play Demo Loop";
+        return;
+      }
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      isPlaying = true;
+      step = 0;
+      playBtn.textContent = "■ Stop Demo";
+
+      const leadNotes = [523.25, 0, 659.25, 587.33, 493.88, 0, 523.25, 392.00];
+
+      function triggerStep() {
+        if (!isPlaying) return;
+        const now = audioCtx.currentTime;
+
+        // Warm competing pad chord (330Hz + 493Hz + 659Hz)
+        [329.63, 493.88, 659.25].forEach((freq) => {
+          const osc = audioCtx.createOscillator();
+          const eq  = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, now);
+
+          const lp = audioCtx.createBiquadFilter();
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(1600, now);
+
+          eq.type = "peaking";
+          eq.frequency.setValueAtTime(550, now);
+          eq.Q.setValueAtTime(1.8, now);
+
+          const leadFreq = leadNotes[step % leadNotes.length];
+          const cutDb = (clyftEnabled && leadFreq > 0) ? -14.0 : 0.0;
+          eq.gain.setValueAtTime(cutDb, now);
+
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+
+          osc.connect(lp);
+          lp.connect(eq);
+          eq.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.35);
+        });
+
+        // Lead voice playing in the 400-660 Hz pocket
+        const leadFreq = leadNotes[step % leadNotes.length];
+        if (leadFreq > 0) {
+          const lOsc = audioCtx.createOscillator();
+          const lGain = audioCtx.createGain();
+          lOsc.type = "triangle";
+          lOsc.frequency.setValueAtTime(leadFreq, now);
+
+          lGain.gain.setValueAtTime(0.001, now);
+          lGain.gain.linearRampToValueAtTime(0.14, now + 0.02);
+          lGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+          lOsc.connect(lGain);
+          lGain.connect(audioCtx.destination);
+          lOsc.start(now);
+          lOsc.stop(now + 0.33);
+        }
+
+        step++;
+      }
+
+      triggerStep();
+      timer = setInterval(triggerStep, 360);
+    });
+  </script>
+</body>
+</html>
